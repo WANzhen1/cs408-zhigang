@@ -7,15 +7,17 @@
 ## 数据来源
 
 - [naplatte/CS-Postgraduate-Entrance-Examination-408-Database](https://github.com/naplatte/CS-Postgraduate-Entrance-Examination-408-Database) — 四科 XMind 知识导图（6,117 个知识点）
+- [chenxi101w/408-first-round](https://github.com/chenxi101w/408-first-round) — 「复旦发哥带学 408」课程的精读笔记（四科分章 Markdown，约 54 万字，仅供个人复习使用）
 - [asdfkjs/CS-408](https://github.com/asdfkjs/CS-408) — 数据结构复习笔记（Markdown，含代码）
 
 ## 功能
 
 - 四科 / 26 章大纲树，逐级展开，层级深度最高 11 级
 - 全文搜索（6,000+ 节点），命中高亮，点击直达对应节点
+- 精读笔记：每章内嵌对应课程笔记，支持小节目录跳转、表格/代码渲染，并纳入全文搜索
 - 重点标记、最近阅读、展开状态记忆（localStorage）
 - 关系视图（树状层级）、一键复制纯文本大纲
-- 数据结构章节内嵌复习笔记（Markdown 渲染，含代码高亮块）
+- 导图内嵌图片（24 张）按节点展示
 - 响应式：桌面双栏，窄屏单栏；支持键盘操作与减少动效
 
 ## 快捷键

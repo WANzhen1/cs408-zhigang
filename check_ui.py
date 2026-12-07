@@ -26,8 +26,10 @@ def main():
         page.wait_for_timeout(300)
 
         total = page.locator(".home-nums .v").first.inner_text()
-        if total != "6,117":
-            failures.append(f"home total {total!r} != 6,117")
+        if total != "6,143":
+            failures.append(f"home total {total!r} != 6,143")
+        if page.locator(".card").count() != 4:
+            failures.append("home should list four subjects")
 
         # every subject and chapter opens cleanly
         for sid in ("ds", "co", "os", "cn"):

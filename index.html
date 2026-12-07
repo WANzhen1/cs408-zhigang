@@ -225,6 +225,7 @@ a{color:var(--seal-ink)}
 .li.leaf>.row .tw::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--ink-4)}
 .li.leaf>.row:hover .tw::after{background:var(--tone)}
 .row .t{min-width:0;overflow-wrap:anywhere}
+.row .nodeimg{display:block;max-width:min(100%,620px);height:auto;margin:6px 0 4px;border:1px solid var(--rule);border-radius:5px;background:var(--paper-2)}
 .chap-root>.row .t{font:700 16.5px/1.5 var(--serif);letter-spacing:.02em}
 .lvl1>.row .t{font:600 15px/1.55 var(--serif)}
 .lvl2>.row .t{font:500 14.4px/1.6 var(--sans);color:var(--ink)}
@@ -271,6 +272,16 @@ a{color:var(--seal-ink)}
 .md a{color:var(--seal-ink);text-decoration:underline;text-underline-offset:3px}
 .md blockquote{margin:.8em 0;padding:.2em 0 .2em 14px;border-left:3px solid var(--rule-2);color:var(--ink-3)}
 .md hr{border:0;border-top:1px solid var(--rule);margin:1.4em 0}
+.md table{border-collapse:collapse;width:100%;margin:.9em 0;font-size:13px;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--rule);padding:6px 9px;text-align:left;vertical-align:top}
+.md th{background:var(--paper-3);font-weight:600;color:var(--ink);white-space:nowrap}
+.md tr:nth-child(even) td{background:rgba(233,226,213,.35)}
+.md h2{scroll-margin-top:18px}
+.md em{color:var(--ink)}
+.note-toc{display:flex;flex-wrap:wrap;gap:6px;padding:2px 20px 12px}
+.note-toc button{font-size:11.5px;color:var(--ink-2);border:1px solid var(--rule);border-radius:999px;padding:4px 10px;background:var(--paper)}
+.note-toc button:hover{border-color:var(--ink-2);color:var(--ink)}
+.chap .ndot{font-style:normal;color:var(--seal);margin-left:5px}
 
 .foot-note{margin-top:46px;padding-top:16px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--ink-3);display:flex;gap:8px 18px;flex-wrap:wrap}
 .foot-note .m{font-family:var(--mono)}
@@ -431,7 +442,7 @@ a{color:var(--seal-ink)}
     </div>
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="搜索知识点，如：进程、二叉树、子网掩码、CPI…" autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder="搜索知识点或笔记，如：进程、KMP、子网掩码、CPI…" autocomplete="off" spellcheck="false">
       <kbd>/</kbd>
     </label>
     <div class="head-stats">
@@ -484,6 +495,8 @@ SUBJECTS.forEach(s => {
 const TOTAL = SUBJECTS.reduce((a, s) => a + s.nodes, 0);
 const TOTAL_CH = SUBJECTS.reduce((a, s) => a + s.chapters.length, 0);
 const TOTAL_LV = SUBJECTS.reduce((a, s) => a + s.leaves, 0);
+const TOTAL_NOTES = SUBJECTS.reduce((a, s) => a + s.notes.length, 0);
+const TOTAL_NOTE_CHARS = SUBJECTS.reduce((a, s) => a + s.notes.reduce((b, n) => b + n.md.length, 0), 0);
 
 /* ---------- flat index for search ---------- */
 const INDEX = [];
@@ -495,6 +508,13 @@ SUBJECTS.forEach(s => {
   };
   s.chapters.forEach((ch, i) => walk(ch, [], [], i));
 });
+
+const NOTE_INDEX = [];
+SUBJECTS.forEach(s => s.notes.forEach((note, ni) => {
+  splitNoteSections(note.md).forEach((sec, si) => {
+    NOTE_INDEX.push({ s, ni, si, h: sec.heading, text: sec.text, low: (note.title + '\n' + sec.text).toLowerCase() });
+  });
+}));
 
 /* ---------- helpers ---------- */
 const $ = sel => document.querySelector(sel);
@@ -558,7 +578,7 @@ const crumbs = $('#crumbs');
 function renderCrumbs(){
   if (state.query){
     crumbs.innerHTML = `<button data-act="home">408 知纲</button><span class="sep">/</span><span class="cur">搜索 “${esc(state.query)}”</span>
-      <span class="right"><span class="pill">${searchResults(state.query).length} 条结果</span></span>`;
+      <span class="right"><span class="pill">${searchResults(state.query).length} 个知识点 · ${searchNoteHits(state.query).length} 处笔记</span></span>`;
     return;
   }
   if (!state.subject){
@@ -598,13 +618,13 @@ function renderHome(){
     <div class="home-hero">
       <div class="kicker">POSTGRADUATE ENTRANCE · 408</div>
       <h1>四科成卷，<em>一章一点</em>，<br>把 408 的知识脉络读成一张地图。</h1>
-      <p>数据结构、计算机组成原理、操作系统、计算机网络四科知识点按大纲层级完整收录。可逐级展开、全文检索、标记重点；数据结构一章另附复习笔记与代码。</p>
-      <div class="src">资料来自 <a href="https://github.com/naplatte/CS-Postgraduate-Entrance-Examination-408-Database" target="_blank" rel="noopener">XMind 知识导图</a> 与 <a href="https://github.com/asdfkjs/CS-408" target="_blank" rel="noopener">数据结构复习笔记</a>（GitHub 公开仓库）。</div>
+      <p>数据结构的四科知识点按大纲层级完整收录，并接入「复旦发哥带学 408」课程的精读笔记。可逐级展开、全文检索、标记重点，笔记与大纲在同一页对照阅读。</p>
+      <div class="src">资料来自 <a href="https://github.com/naplatte/CS-Postgraduate-Entrance-Examination-408-Database" target="_blank" rel="noopener">XMind 知识导图</a>、<a href="https://github.com/chenxi101w/408-first-round" target="_blank" rel="noopener">408-first-round 精读笔记</a> 与 <a href="https://github.com/asdfkjs/CS-408" target="_blank" rel="noopener">数据结构复习笔记</a>（GitHub 公开仓库）。</div>
       <div class="home-nums">
         <div class="hn"><div class="v">${fmt(TOTAL)}</div><div class="k">知识点</div></div>
         <div class="hn"><div class="v">${TOTAL_CH}</div><div class="k">章节</div></div>
-        <div class="hn"><div class="v">${fmt(TOTAL_LV)}</div><div class="k">叶子条目</div></div>
-        <div class="hn"><div class="v">4</div><div class="k">科目</div></div>
+        <div class="hn"><div class="v">${TOTAL_NOTES}</div><div class="k">精读笔记</div></div>
+        <div class="hn"><div class="v">${(TOTAL_NOTE_CHARS / 10000).toFixed(1)}</div><div class="k">笔记万字</div></div>
       </div>
     </div>
     <div class="home-sec">
@@ -625,14 +645,31 @@ function renderHome(){
   renderSubjects();
 }
 
-function hasNotes(s, chIdx){
-  if (!s.notes) return false;
-  const ch = s.chapters[chIdx];
-  const m = ch.t.match(/第([一二三四五六七八九十]+)章/);
-  if (!m) return false;
+function chNums(title){
+  const out = [];
   const CN = {一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
-  const num = CN[m[1]] || 99;
-  return s.notes.some(n => n.n === num && n.md.trim());
+  const cn = t => t === '十' ? 10 : (t.includes('十') ? ((CN[t.split('十')[0]] || 1) * 10 + (CN[t.split('十')[1]] || 0)) : (CN[t] || 99));
+  const re = /第\s*([0-9]+(?:\s*[-–~]\s*[0-9]+)?|[一二三四五六七八九十]+)\s*章/g;
+  let m;
+  while ((m = re.exec(title || ''))){
+    const parts = m[1].split(/\s*[-–~]\s*/);
+    if (parts.length === 2 && parts.every(x => /^\d+$/.test(x))){ for (let k = +parts[0]; k <= +parts[1]; k++) out.push(k); }
+    else if (/^\d+$/.test(m[1])) out.push(+m[1]);
+    else out.push(cn(m[1]));
+  }
+  return [...new Set(out)];
+}
+
+function notesFor(s, chIdx){
+  const nums = chNums(s.chapters[chIdx].t);
+  return s.notes.map((n, i) => ({ n, i })).filter(x => x.n.ns.some(k => nums.includes(k)));
+}
+
+function hasNotes(s, chIdx){ return notesFor(s, chIdx).length > 0; }
+
+function chapterOfNote(s, note){
+  for (let i = 0; i < s.chapters.length; i++) if (chNums(s.chapters[i].t).some(k => note.ns.includes(k))) return i;
+  return 0;
 }
 
 function renderIndex(s){
@@ -641,7 +678,7 @@ function renderIndex(s){
     <button class="chap" data-ch="${i}" aria-current="${i === cur}" style="--tone:${s.tone}">
       <span class="no">${String(i + 1).padStart(2, '0')}</span>
       <span class="t">${esc(chTitle(ch))}</span>
-      <span class="n">${count(ch)}</span>
+      <span class="n">${count(ch)}${hasNotes(s, i) ? '<i class="ndot" title="含精读笔记">✦</i>' : ''}</span>
     </button>
     ${i === cur ? (ch.c || []).map((k, j) => `
       <button class="sub-chap" data-jump="${i}.${j}" aria-current="${false}">
@@ -673,62 +710,132 @@ function treeHTML(node, s, chIdx, path, lvl){
   const children = kids.length ? `<ul class="kids">${kids.map((k, i) => treeHTML(k, s, chIdx, id + '.' + i, lvl + 1)).join('')}</ul>` : '';
   return `<li class="${cls}" data-id="${id}"><div class="row" tabindex="0" role="treeitem" aria-expanded="${kids.length ? open : 'false'}" data-id="${id}" data-mark="${marked}">
     <span class="tw" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 2.5 8.5 6 4 9.5"/></svg></span>
-    <span class="t" data-mark="${marked}">${hl(node.t, state.query)}${marked ? ' <span style="color:var(--seal);font-size:10px;letter-spacing:.1em;vertical-align:2px">重点</span>' : ''}</span>
+    <span class="t" data-mark="${marked}">${hl(node.t, state.query)}${marked ? ' <span style="color:var(--seal);font-size:10px;letter-spacing:.1em;vertical-align:2px">重点</span>' : ''}${node.i ? `<img class="nodeimg" loading="lazy" src="${node.i.src}" width="${node.i.w}" height="${node.i.h}" alt="图示">` : ''}</span>
     ${cnt}
   </div>${children}</li>`;
 }
 
-function mdToHTML(md){
+function mdInline(t){
+  let x = esc(t);
+  x = x.replace(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g, '<img alt="$1" loading="lazy" src="$2">');
+  x = x.replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  x = x.replace(/`([^`]+)`/g, '<code>$1</code>');
+  x = x.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  x = x.replace(/(^|[^*])\*([^*\s][^*]*)\*(?!\*)/g, '$1<em>$2</em>');
+  x = x.replace(/\$([^$]+)\$/g, '<code>$1</code>');
+  return x;
+}
+
+function mdToHTML(md, noteIdx){
   const lines = md.split('\n');
-  let out = [], inCode = false, code = [], inList = null;
-  const inline = t => esc(t)
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g, '<img alt="$1" loading="lazy" src="$2">')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\$([^$]+)\$/g, '<code>$1</code>');
-  const closeList = () => { if (inList){ out.push('</' + inList + '>'); inList = null; } };
-  for (const line of lines){
+  const out = [];
+  let code = null, list = [], para = [], sec = 0;
+  const closeList = () => { while (list.length) out.push('</' + list.pop() + '>'); };
+  const flushPara = () => { if (para.length){ out.push('<p>' + mdInline(para.join(' ')) + '</p>'); para = []; } };
+  const closeAll = () => { flushPara(); closeList(); };
+  for (let i = 0; i < lines.length; i++){
+    const line = lines[i];
     if (line.startsWith('```')){
-      if (inCode){ out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = []; inCode = false; }
-      else { closeList(); inCode = true; }
+      if (code === null){ closeAll(); code = []; }
+      else { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = null; }
       continue;
     }
-    if (inCode){ code.push(line); continue; }
-    const h = line.match(/^(#{1,5})\s+(.*)$/);
-    if (h){ closeList(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
-    if (/^\s*([-*]|\d+\.)\s+/.test(line)){
-      const kind = /^\s*\d+\./.test(line) ? 'ol' : 'ul';
-      if (inList !== kind){ closeList(); out.push('<' + kind + '>'); inList = kind; }
-      out.push('<li>' + inline(line.replace(/^\s*([-*]|\d+\.)\s+/, '')) + '</li>');
+    if (code !== null){ code.push(line); continue; }
+    if (!line.trim()){ closeAll(); continue; }
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h){
+      closeAll();
+      const lvl = h[1].length;
+      const attr = (lvl === 2 && noteIdx !== undefined) ? ` id="note-${noteIdx}-${sec}"` : '';
+      if (attr) sec++;
+      out.push(`<h${lvl}${attr}>${mdInline(h[2])}</h${lvl}>`);
       continue;
     }
-    if (!line.trim()){ closeList(); continue; }
-    closeList(); out.push('<p>' + inline(line) + '</p>');
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)){ closeAll(); out.push('<hr>'); continue; }
+    if (line.trim().startsWith('|') && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]) && lines[i + 1].includes('-')){
+      closeAll();
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => mdInline(c.trim()));
+      out.push('<table><thead><tr>' + cells(line).map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>');
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|')){
+        out.push('<tr>' + cells(lines[i]).map(c => '<td>' + c + '</td>').join('') + '</tr>');
+        i++;
+      }
+      i--;
+      out.push('</tbody></table>');
+      continue;
+    }
+    if (/^>\s?/.test(line)){ closeAll(); out.push('<blockquote>' + mdInline(line.replace(/^>\s?/, '')) + '</blockquote>'); continue; }
+    const li = line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+    if (li){
+      flushPara();
+      const lvl = Math.min(3, Math.floor(li[1].length / 2) + 1);
+      const kind = /\d+\./.test(li[2]) ? 'ol' : 'ul';
+      while (list.length > lvl) out.push('</' + list.pop() + '>');
+      if (list.length < lvl){ list.push(kind); out.push('<' + kind + '>'); }
+      out.push('<li>' + mdInline(li[3]) + '</li>');
+      continue;
+    }
+    if (list.length && /^\s{2,}\S/.test(line)){
+      out[out.length - 1] = out[out.length - 1].replace(/<\/li>$/, ' ' + mdInline(line.trim()) + '</li>');
+      continue;
+    }
+    closeList();
+    para.push(line);
   }
-  if (inCode) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
-  closeList();
+  if (code !== null) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+  closeAll();
   return out.join('\n');
 }
 
+function splitNoteSections(md){
+  const out = [];
+  let cur = null;
+  for (const line of md.split('\n')){
+    if (/^##\s+/.test(line)){
+      if (cur) out.push(cur);
+      cur = { heading: line.replace(/^##\s+/, '').trim(), text: line + '\n' };
+    } else if (cur){
+      cur.text += line + '\n';
+    }
+  }
+  if (cur) out.push(cur);
+  if (!out.length) out.push({ heading: '全文', text: md });
+  return out;
+}
+
 function notesHTML(s, chIdx){
-  if (!hasNotes(s, chIdx)) return '';
-  const ch = s.chapters[chIdx];
-  const m = ch.t.match(/第([一二三四五六七八九十]+)章/);
-  const CN = {一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
-  const num = CN[m[1]] || 99;
-  const secs = s.notes.filter(n => n.n === num && n.md.trim());
-  if (!secs.length) return '';
-  return `<div class="section-title" id="notes"><h3>复习笔记</h3><span class="rule"></span><span class="hint">MARKDOWN · 来自 GitHub 公开笔记</span></div>
-  <div class="notes">${secs.map((n, i) => `<details ${i === 0 ? 'open' : ''}>
-      <summary><span class="chev">▸</span>${esc(n.title)}<span class="tag">${n.md.split('\n').length} 行</span></summary>
-      <div class="md">${mdToHTML(n.md)}</div>
-    </details>`).join('')}</div>`;
+  const list = notesFor(s, chIdx);
+  if (!list.length) return '';
+  const chars = list.reduce((a, x) => a + x.n.md.length, 0);
+  const srcs = [...new Set(list.map(x => x.n.src))].join(' + ');
+  return `<div class="section-title" id="notes"><h3>精读笔记</h3><span class="rule"></span><span class="hint">${list.length} 篇 · 约 ${(chars / 10000).toFixed(1)} 万字 · ${esc(srcs)}</span></div>
+  <div class="notes">${list.map(({ n, i }, k) => {
+    const secs = splitNoteSections(n.md);
+    return `<details data-noteidx="${i}" ${k === 0 ? 'open' : ''}>
+      <summary><span class="chev">▸</span>${esc(n.title)}<span class="tag">${(n.md.length / 10000).toFixed(1)} 万字</span></summary>
+      ${secs.length > 2 ? `<div class="note-toc">${secs.map((sec, si) => `<button data-sec="${i}-${si}">${esc(sec.heading)}</button>`).join('')}</div>` : ''}
+      <div class="md">${mdToHTML(n.md, i)}</div>
+    </details>`;
+  }).join('')}</div>`;
+}
+
+function autoExpand(s, i){
+  const root = s.id + '/' + i;
+  if ([...state.open].some(k => k === root || k.startsWith(root + '.'))) return;
+  const ch = s.chapters[i];
+  const walk = (n, id, d) => {
+    if (d < 3 && n.c) state.open.add(id);
+    (n.c || []).forEach((k, j) => walk(k, id + '.' + j, d + 1));
+  };
+  walk(ch, root, 0);
+  save(LS.open, [...state.open]);
 }
 
 function renderChapter(s, i){
   state.mode = 'chapter';
   state.subject = s; state.chapter = i;
+  autoExpand(s, i);
   setTone(s.tone);
   save(LS.view, { sid: s.id, ch: i });
   pushRecent(s, s.chapters[i], i);
@@ -748,6 +855,7 @@ function renderChapter(s, i){
           <span class="m">叶子条目 <b>${fmt(leaves(ch))}</b></span>
           <span class="m">层级深度 <b>${depth(ch)}</b></span>
           <span class="m">重点标记 <b id="markn">${nMark}</b></span>
+          ${hasNotes(s, i) ? `<span class="m">精读笔记 <b>${(notesFor(s, i).reduce((a, x) => a + x.n.md.length, 0) / 10000).toFixed(1)}</b> 万字</span>` : ''}
         </div>
         <div class="doc-stamp" aria-hidden="true"><div class="s1">408 · 知纲</div><div class="s2">${esc(s.seal)}</div><div class="s3">CHAPTER ${String(i + 1).padStart(2, '0')}</div></div>
       </div>
@@ -768,6 +876,13 @@ function renderChapter(s, i){
   </div></div>`;
   bindTree();
   bindChapterActions();
+  view.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => {
+    const [ni, si] = b.dataset.sec.split('-');
+    const box = view.querySelector(`details[data-noteidx="${ni}"]`);
+    if (box) box.open = true;
+    const el = document.getElementById(`note-${ni}-${si}`);
+    if (el) el.scrollIntoView({ block: 'start' });
+  });
   renderCrumbs();
   renderSubjects();
   const reader = $('#reader');
@@ -927,14 +1042,41 @@ function searchResults(q){
   return hits.slice(0, 300).map(h => h.it);
 }
 
+function searchNoteHits(q){
+  const needle = q.trim().toLowerCase();
+  if (!needle) return [];
+  return NOTE_INDEX.filter(it => it.low.includes(needle)).slice(0, 200);
+}
+
+function plainMd(text){
+  return text
+    .replace(/^```.*$/gm, ' ')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*\|[-: |]+\|\s*$/gm, ' ')
+    .replace(/\|/g, ' · ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`>#]/g, '')
+    .replace(/[\u2500-\u257f]/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
+function snip(text, q, radius = 36){
+  text = plainMd(text);
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return esc(text.slice(0, 72));
+  const a = Math.max(0, i - radius), b = Math.min(text.length, i + q.length + radius);
+  return (a ? '…' : '') + esc(text.slice(a, i)) + '<mark class="on">' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length, b)) + (b < text.length ? '…' : '');
+}
+
 function renderSearch(q){
   state.mode = 'search';
   const hits = searchResults(q);
+  const noteHits = searchNoteHits(q);
   const bySubj = SUBJECTS.map(s => ({ s, items: hits.filter(h => h.s === s) })).filter(g => g.items.length);
   view.className = 'view noidx';
   setTone(TONES[0]);
   view.innerHTML = `<div class="reader"><div class="results">
-    <div class="res-head"><h1>搜索 <span class="q">“${esc(q)}”</span></h1><span class="n">${hits.length} 条结果</span></div>
+    <div class="res-head"><h1>搜索 <span class="q">“${esc(q)}”</span></h1><span class="n">${hits.length} 个知识点 · ${noteHits.length} 处笔记</span></div>
     ${bySubj.length ? bySubj.map(g => `
       <div style="margin-top:22px">
         <div class="idx-grp" style="padding:0 0 6px;color:${g.s.tone}">${esc(g.s.name)} · ${g.items.length}</div>
@@ -947,7 +1089,19 @@ function renderSearch(q){
             ${(h.n.c || []).length ? `<div class="kids">${esc(h.n.c.slice(0, 4).map(k => k.t).join(' · '))}${h.n.c.length > 4 ? ' …' : ''}</div>` : ''}
           </button>`;
         }).join('')}
-      </div>`).join('') : `<div class="res-empty">没有找到匹配的知识点。试试更短的关键词，如“进程”“IP”“排序”。</div>`}
+      </div>`).join('') : ''}
+    ${noteHits.length ? `<div style="margin-top:26px">
+      <div class="idx-grp" style="padding:0 0 6px;color:var(--seal)">精读笔记 · ${noteHits.length}</div>
+      ${noteHits.slice(0, 40).map(n => {
+        const ci = chapterOfNote(n.s, SUBJ.get(n.s.id).notes[n.ni]);
+        return `<button class="res-item" data-notejump="${n.s.id}/${ci}/${n.ni}/${n.si}">
+          <div class="path"><span class="sj">${esc(n.s.name)}</span><span class="sep">/</span><span>精读笔记</span><span class="sep">/</span><span>${esc(SUBJ.get(n.s.id).notes[n.ni].title.slice(0, 26))}</span></div>
+          <div class="t">${esc(n.h)}</div>
+          <div class="kids">${snip(n.text, q)}</div>
+        </button>`;
+      }).join('')}
+    </div>` : ''}
+    ${(!bySubj.length && !noteHits.length) ? `<div class="res-empty">没有找到匹配的知识点或笔记。试试更短的关键词，如“进程”“IP”“排序”。</div>` : ''}
   </div></div>`;
   view.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
     const [sid, ci, ids] = b.dataset.go.split('/');
@@ -960,6 +1114,17 @@ function renderSearch(q){
       const el = document.querySelector(`#tree li[data-id="${id}"] > .row`);
       if (el){ el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); }
     }, 60);
+  });
+  view.querySelectorAll('[data-notejump]').forEach(b => b.onclick = () => {
+    const [sid, ci, ni, si] = b.dataset.notejump.split('/').map((x, k) => k ? +x : x);
+    state.query = ''; $('#q').value = '';
+    openChapter(sid, ci, false);
+    setTimeout(() => {
+      const box = view.querySelector(`details[data-noteidx="${ni}"]`);
+      if (box) box.open = true;
+      const el = document.getElementById(`note-${ni}-${si}`) || box;
+      if (el) el.scrollIntoView({ block: 'start' });
+    }, 80);
   });
   renderCrumbs();
 }
