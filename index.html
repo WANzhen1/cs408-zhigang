@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>408 知纲 · 计算机统考知识点系统</title>
+<script src="data.js"></script>
+<style>
+:root{
+  --paper:#F2EDE4; --paper-2:#FAF7F1; --paper-3:#E9E2D5; --paper-deep:#E2D9C9;
+  --ink:#211E19; --ink-2:#575147; --ink-3:#8E8678; --ink-4:#B5AC9D;
+  --seal:#B23A2B; --seal-ink:#7E2418; --seal-wash:#EAD9D2;
+  --rule:#D8CFC0; --rule-2:#C6BBA8;
+  --hl:#F4DFA0; --hl-2:#EBC768;
+  --tone:#B23A2B;
+  --serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+  --sans:"Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code","SF Mono",Consolas,"Noto Sans Mono CJK SC",monospace;
+  --spine:236px; --index-w:290px; --head-h:62px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--paper); color:var(--ink);
+  font:15px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+::selection{background:var(--hl)}
+mark{background:transparent;color:inherit;padding:0 .1em;border-radius:2px}
+mark.on{background:var(--hl)}
+a{color:var(--seal-ink)}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-rows:var(--head-h) 1fr;height:100%}
+.head{
+  display:flex;align-items:center;gap:20px;padding:0 22px;
+  border-bottom:1px solid var(--rule);background:var(--paper);
+  position:relative;z-index:20;
+}
+.brand{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.brand .n{font:700 27px/1 var(--serif);letter-spacing:.02em}
+.brand .n b{color:var(--seal);font-weight:700}
+.brand .sub{font:11px/1.2 var(--sans);letter-spacing:.24em;color:var(--ink-3)}
+.seal{
+  width:34px;height:34px;flex:none;display:grid;place-items:center;
+  background:var(--seal);color:#F7EFE6;border-radius:5px;
+  font:700 17px/1 var(--serif);
+  box-shadow:inset 0 0 0 1.5px rgba(247,239,230,.55), inset 0 0 0 4px var(--seal);
+  transform:rotate(-2deg);
+}
+.search{
+  flex:1;min-width:0;max-width:560px;display:flex;align-items:center;gap:10px;
+  border-bottom:1.5px solid var(--rule-2);padding:7px 2px;margin-left:8px;
+  transition:border-color .18s;
+}
+.search:focus-within{border-color:var(--ink)}
+.search svg{flex:none;color:var(--ink-3)}
+.search input{
+  flex:1;min-width:0;border:0;background:none;outline:0;color:var(--ink);
+  font:15px/1.4 var(--sans);letter-spacing:.01em;
+}
+.search input::placeholder{color:var(--ink-3)}
+.search kbd{
+  font:11px/1 var(--mono);color:var(--ink-3);border:1px solid var(--rule-2);
+  border-bottom-width:2px;border-radius:4px;padding:3px 6px;background:var(--paper-2);
+}
+.head-stats{margin-left:auto;display:flex;align-items:center;gap:26px;white-space:nowrap}
+.stat{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.stat .v{font:700 17px/1.1 var(--serif);font-variant-numeric:tabular-nums}
+.stat .k{font-size:10.5px;letter-spacing:.2em;color:var(--ink-3);margin-top:3px}
+
+.body{display:grid;grid-template-columns:var(--spine) minmax(0,1fr);min-height:0}
+
+/* ---------- spine (subjects) ---------- */
+.spine{
+  border-right:1px solid var(--rule);display:flex;flex-direction:column;
+  min-height:0;background:var(--paper);
+}
+.spine-h{
+  padding:16px 18px 10px;font-size:10.5px;letter-spacing:.26em;color:var(--ink-3);
+  display:flex;justify-content:space-between;align-items:baseline;
+}
+.spine-h span{font-family:var(--mono);letter-spacing:.05em}
+.subjects{display:flex;flex-direction:column;padding:2px 12px 10px;gap:2px}
+.subj{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+  text-align:left;padding:11px 10px;border-radius:8px;position:relative;
+  transition:background .16s;
+}
+.subj:hover{background:var(--paper-3)}
+.subj .seal{
+  width:30px;height:30px;font-size:15px;border-radius:4px;
+  background:var(--tone);box-shadow:inset 0 0 0 1.5px rgba(247,239,230,.5), inset 0 0 0 3.5px var(--tone);
+}
+.subj .t{font:600 15.5px/1.25 var(--serif)}
+.subj .c{font-size:11px;color:var(--ink-3);letter-spacing:.04em;margin-top:2px}
+.subj .n{font:12px/1 var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.subj[aria-current="true"]{background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.subj[aria-current="true"]::before{
+  content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--tone);
+}
+.subj[aria-current="true"] .t{color:var(--tone)}
+
+.spine-foot{margin-top:auto;border-top:1px solid var(--rule);padding:14px 18px 16px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:var(--ink-2);padding:3px 0}
+.kv b{font-weight:600;color:var(--ink)}
+.kv .m{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.kv.sm{font-size:10.5px;color:var(--ink-3)}
+.kv.sm a{color:var(--ink-3);text-decoration:none;border-bottom:1px dotted var(--ink-4)}
+.kv.sm a:hover{color:var(--seal-ink)}
+
+/* ---------- main ---------- */
+.main{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.crumbs{
+  display:flex;align-items:center;gap:0;padding:13px 30px;
+  border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-3);
+  overflow:hidden;white-space:nowrap;
+}
+.crumbs button{color:var(--ink-3)}
+.crumbs button:hover{color:var(--ink)}
+.crumbs .sep{padding:0 9px;color:var(--ink-4)}
+.crumbs .cur{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.crumbs .right{margin-left:auto;display:flex;gap:14px;align-items:center}
+.pill{
+  font:11px/1 var(--sans);letter-spacing:.14em;color:var(--ink-3);
+  border:1px solid var(--rule-2);border-radius:999px;padding:6px 10px 5px;
+}
+.pill.notes{color:var(--seal-ink);border-color:var(--seal-wash);background:var(--seal-wash)}
+
+.view{display:grid;grid-template-columns:var(--index-w) minmax(0,1fr);min-height:0}
+.view.noidx{grid-template-columns:minmax(0,1fr)}
+
+/* ---------- chapter index ---------- */
+.idx{
+  border-right:1px solid var(--rule);overflow:auto;min-height:0;padding:20px 0 60px;
+}
+.idx-h{padding:0 22px 12px;display:flex;justify-content:space-between;align-items:baseline}
+.idx-h h2{margin:0;font:700 13px/1.2 var(--serif);letter-spacing:.14em}
+.idx-h span{font:10.5px/1 var(--mono);color:var(--ink-3)}
+.chap{
+  display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:baseline;
+  width:100%;text-align:left;padding:9px 22px 9px 18px;position:relative;
+  border-left:3px solid transparent;transition:background .14s;
+}
+.chap:hover{background:var(--paper-3)}
+.chap .no{font:700 12px/1 var(--mono);color:var(--ink-4);font-variant-numeric:tabular-nums;padding-top:3px}
+.chap .t{font:500 13.8px/1.45 var(--serif);color:var(--ink-2);padding-right:4px}
+.chap .n{font:10.5px/1 var(--mono);color:var(--ink-4)}
+.chap[aria-current="true"]{background:var(--paper-2);border-left-color:var(--tone)}
+.chap[aria-current="true"] .no,.chap[aria-current="true"] .t{color:var(--ink)}
+.chap[aria-current="true"] .t{font-weight:700}
+.sub-chap{
+  display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;
+  padding:5px 22px 5px 48px;font-size:12.2px;color:var(--ink-2);
+  border-left:3px solid transparent;
+}
+.sub-chap:hover{background:var(--paper-3)}
+.sub-chap .n{font:10px/1.6 var(--mono);color:var(--ink-4)}
+.sub-chap[aria-current="true"]{color:var(--seal-ink);font-weight:600;border-left-color:var(--seal-wash);background:var(--paper-2)}
+.idx-sep{height:1px;background:var(--rule);margin:12px 22px}
+.idx-grp{padding:10px 22px 4px;font-size:10.5px;letter-spacing:.22em;color:var(--ink-3)}
+
+/* ---------- reader ---------- */
+.reader{overflow:auto;min-height:0;position:relative;scroll-behavior:smooth}
+.doc{max-width:860px;margin:0 auto;padding:42px 52px 120px}
+
+.doc-head{position:relative;padding-bottom:26px;border-bottom:2px solid var(--ink)}
+.doc-eyebrow{display:flex;align-items:center;gap:12px;font-size:11.5px;letter-spacing:.18em;color:var(--ink-3);margin-bottom:16px}
+.doc-eyebrow .tag{color:var(--tone);font-weight:600;letter-spacing:.12em}
+.doc-eyebrow .dot{width:4px;height:4px;border-radius:50%;background:var(--ink-4)}
+.doc-title{margin:0;font:700 clamp(30px,4vw,44px)/1.22 var(--serif);letter-spacing:.01em}
+.doc-title .ghost{color:var(--ink-4);font-weight:400}
+.doc-meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12.5px;color:var(--ink-2)}
+.doc-meta .m{display:flex;align-items:center;gap:7px}
+.doc-meta b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.doc-stamp{
+  position:absolute;right:0;top:4px;width:96px;height:96px;border:2px solid var(--seal);
+  border-radius:6px;display:grid;place-content:center;text-align:center;color:var(--seal);
+  font-family:var(--serif);transform:rotate(3deg);opacity:.9;
+  box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px var(--seal);
+  mix-blend-mode:multiply;
+}
+.doc-stamp .s1{font-size:10px;letter-spacing:.3em;padding-left:.3em}
+.doc-stamp .s2{font:700 24px/1.15 var(--serif)}
+.doc-stamp .s3{font-size:9.5px;letter-spacing:.16em;margin-top:3px}
+
+.toolrow{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 8px}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:6px;
+  border:1px solid var(--rule-2);font-size:12.5px;color:var(--ink-2);background:var(--paper-2);
+  transition:border-color .15s,color .15s,background .15s;
+}
+.btn:hover{border-color:var(--ink-2);color:var(--ink)}
+.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--paper-2)}
+.btn.solid:hover{background:#000;color:#fff}
+.btn .k{font:10px/1 var(--mono);color:var(--ink-3)}
+.btn.solid .k{color:var(--ink-4)}
+.btn .cnt{font:10.5px/1 var(--mono);padding:2px 5px;border-radius:3px;background:var(--paper-3);color:var(--ink-2)}
+.btn.solid .cnt{background:#3a362e;color:var(--paper-3)}
+
+/* outline tree */
+.section-title{
+  display:flex;align-items:baseline;gap:14px;margin:38px 0 14px;
+}
+.section-title h3{margin:0;font:700 17px/1.3 var(--serif);letter-spacing:.04em}
+.section-title .rule{flex:1;height:1px;background:var(--rule)}
+.section-title .hint{font:10.5px/1 var(--mono);color:var(--ink-3);letter-spacing:.06em}
+
+.tree{margin:0;padding:0;list-style:none}
+.li{position:relative}
+.row{
+  display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:start;
+  padding:5px 10px 5px 6px;border-radius:5px;cursor:pointer;position:relative;
+}
+.row:hover{background:rgba(226,217,201,.55)}
+.row:focus-visible{outline:2px solid var(--seal);outline-offset:-2px}
+.tw{
+  width:18px;height:22px;display:grid;place-items:center;color:var(--ink-3);
+  transition:transform .15s;
+}
+.tw svg{width:11px;height:11px}
+.li.open>.row .tw{transform:rotate(90deg)}
+.li.leaf>.row .tw svg{display:none}
+.li.leaf>.row .tw::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--ink-4)}
+.li.leaf>.row:hover .tw::after{background:var(--tone)}
+.row .t{min-width:0;overflow-wrap:anywhere}
+.chap-root>.row .t{font:700 16.5px/1.5 var(--serif);letter-spacing:.02em}
+.lvl1>.row .t{font:600 15px/1.55 var(--serif)}
+.lvl2>.row .t{font:500 14.4px/1.6 var(--sans);color:var(--ink)}
+.lvl3>.row .t,.lvl4>.row .t,.lvl5>.row .t{font:400 13.8px/1.6 var(--sans);color:var(--ink-2)}
+.row .badge{
+  font:10px/1 var(--mono);color:var(--ink-3);padding:3px 5px;border:1px solid var(--rule);
+  border-radius:3px;margin-top:4px;font-variant-numeric:tabular-nums;
+}
+.li>.kids{display:none;margin-left:15px;border-left:1px solid var(--rule);padding-left:8px}
+.li.open>.kids{display:block}
+.chap-root{padding-top:18px;margin-top:18px;border-top:1px dashed var(--rule-2)}
+.chap-root:first-child{padding-top:0;margin-top:0;border-top:0}
+.chap-root>.row{padding:8px 6px}
+.chap-root>.row::before{content:none}
+.chap-root>.kids{margin-left:2px;border-left:0;padding-left:0}
+
+/* notes (markdown) */
+.notes{margin-top:8px}
+.notes details{
+  border:1px solid var(--rule);border-radius:8px;background:var(--paper-2);
+  margin:10px 0;overflow:hidden;
+}
+.notes summary{
+  list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:12px;
+  font:600 14.5px/1.4 var(--serif);
+}
+.notes summary::-webkit-details-marker{display:none}
+.notes summary .chev{color:var(--ink-3);transition:transform .15s}
+.notes details[open] summary .chev{transform:rotate(90deg)}
+.notes summary .tag{margin-left:auto;font:10.5px/1 var(--mono);color:var(--ink-3)}
+.md{padding:4px 20px 20px;font-size:14px;line-height:1.8;color:var(--ink-2);border-top:1px solid var(--rule)}
+.md h1,.md h2,.md h3,.md h4,.md h5{font-family:var(--serif);color:var(--ink);line-height:1.45;margin:1.4em 0 .5em}
+.md h1{font-size:21px}.md h2{font-size:18px}.md h3{font-size:16px}.md h4{font-size:14.5px}.md h5{font-size:13.5px;color:var(--ink-2)}
+.md p{margin:.55em 0}
+.md ul,.md ol{margin:.5em 0;padding-left:1.5em}
+.md li{margin:.2em 0}
+.md code{font-family:var(--mono);font-size:12.5px;background:var(--paper-3);padding:.15em .4em;border-radius:3px;color:var(--seal-ink)}
+.md pre{
+  background:#26231D;color:#EDE6D8;border-radius:7px;padding:14px 16px;overflow:auto;
+  font:12.5px/1.65 var(--mono);margin:.9em 0;
+}
+.md pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.md img{max-width:100%;border-radius:6px;border:1px solid var(--rule)}
+.md a{color:var(--seal-ink);text-decoration:underline;text-underline-offset:3px}
+.md blockquote{margin:.8em 0;padding:.2em 0 .2em 14px;border-left:3px solid var(--rule-2);color:var(--ink-3)}
+.md hr{border:0;border-top:1px solid var(--rule);margin:1.4em 0}
+
+.foot-note{margin-top:46px;padding-top:16px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--ink-3);display:flex;gap:8px 18px;flex-wrap:wrap}
+.foot-note .m{font-family:var(--mono)}
+
+/* empty / home */
+.home{padding:0}
+.home-hero{padding:6px 0 30px;border-bottom:2px solid var(--ink);position:relative}
+.home-hero .kicker{font-size:11.5px;letter-spacing:.3em;color:var(--seal);font-weight:600;margin-bottom:18px}
+.home-hero h1{margin:0;font:700 clamp(34px,4.6vw,52px)/1.16 var(--serif);letter-spacing:.01em}
+.home-hero h1 em{font-style:normal;color:var(--seal)}
+.home-hero p{margin:18px 0 0;max-width:56ch;font-size:14.5px;color:var(--ink-2)}
+.home-hero .src{margin-top:10px;font-size:12px;color:var(--ink-3)}
+.home-hero .src a{color:var(--ink-3);text-decoration:none;border-bottom:1px dotted var(--ink-4)}
+.home-hero .src a:hover{color:var(--seal-ink)}
+.home-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:30px 0 0;border-top:1px solid var(--rule)}
+.home-nums .hn{padding:18px 18px 18px 0;border-right:1px solid var(--rule)}
+.home-nums .hn:last-child{border-right:0}
+.home-nums .v{font:700 30px/1.1 var(--serif);font-variant-numeric:tabular-nums}
+.home-nums .k{font-size:11px;letter-spacing:.18em;color:var(--ink-3);margin-top:6px}
+.home-sec{margin-top:44px}
+.home-sec h2{margin:0 0 16px;font:700 15px/1.3 var(--serif);letter-spacing:.12em;display:flex;align-items:center;gap:12px}
+.home-sec h2 .rule{flex:1;height:1px;background:var(--rule)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{
+  text-align:left;border:1px solid var(--rule);border-radius:9px;padding:18px 18px 16px;
+  background:var(--paper-2);display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;
+  transition:border-color .16s,transform .16s;
+}
+.card:hover{border-color:var(--ink-2);transform:translateY(-1px)}
+.card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tone)}
+.card .top{display:flex;align-items:center;gap:12px}
+.card .top .t{font:700 17px/1.3 var(--serif)}
+.card .top .n{margin-left:auto;font:11px/1 var(--mono);color:var(--ink-3)}
+.card .chaps{font-size:12px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 10px}
+.card .chaps span{white-space:nowrap}
+.card .bar{height:4px;background:var(--paper-3);border-radius:2px;overflow:hidden;display:flex}
+.card .bar i{display:block;height:100%;background:var(--tone);opacity:.85}
+.card .bar i+i{opacity:.55}
+.card .bar i+i+i{opacity:.3}
+.recent{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+.recent button{
+  display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:baseline;
+  padding:11px 4px;border-bottom:1px solid var(--rule);text-align:left;
+}
+.recent button:hover .t{color:var(--seal-ink)}
+.recent .s{font:10.5px/1 var(--mono);color:var(--ink-3);width:5.5em}
+.recent .t{font-size:13.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent .k{font:10.5px/1 var(--mono);color:var(--ink-4)}
+.empty-recent{font-size:12.5px;color:var(--ink-3);padding:14px 2px}
+
+/* search results */
+.results{max-width:860px;margin:0 auto;padding:36px 52px 100px}
+.res-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:6px}
+.res-head h1{margin:0;font:700 26px/1.3 var(--serif)}
+.res-head .q{color:var(--seal);font-weight:700}
+.res-head .n{margin-left:auto;font:12px/1 var(--mono);color:var(--ink-3)}
+.res-item{display:block;width:100%;text-align:left;padding:15px 6px;border-bottom:1px solid var(--rule)}
+.res-item:hover{background:var(--paper-2)}
+.res-item .path{font-size:11.5px;color:var(--ink-3);display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.res-item .path .sj{color:var(--tone);font-weight:600}
+.res-item .path .sep{color:var(--ink-4)}
+.res-item .t{font:500 15px/1.55 var(--serif);color:var(--ink)}
+.res-item .t mark.on{font-weight:700}
+.res-item .kids{font-size:12px;color:var(--ink-3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res-empty{padding:60px 10px;text-align:center;color:var(--ink-3);font-size:14px}
+
+/* graph view */
+.graph-wrap{overflow:auto;min-height:0;padding:34px 40px 90px}
+.graph-head{max-width:760px;margin:0 auto 22px;display:flex;align-items:baseline;gap:16px}
+.graph-head h1{margin:0;font:700 24px/1.3 var(--serif)}
+.graph-head .hint{font-size:12px;color:var(--ink-3)}
+.graph-head .legend{margin-left:auto;display:flex;gap:12px;font-size:11px;color:var(--ink-3)}
+.graph-head .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.graph{max-width:760px;margin:0 auto}
+.gnode{padding-left:0}
+.gnode .grow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:start;padding:4px 8px;border-radius:5px;cursor:pointer}
+.gnode .grow:hover{background:rgba(226,217,201,.55)}
+.gnode .dot{width:14px;display:grid;place-items:center;height:21px}
+.gnode .dot::after{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--tone);background:var(--paper)}
+.gnode.has>.grow .dot::after{background:var(--tone)}
+.gnode .label{font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.gnode.d0>.grow .label{font:700 19px/1.4 var(--serif);color:var(--ink)}
+.gnode.d1>.grow .label{font:700 15.5px/1.5 var(--serif);color:var(--ink)}
+.gnode.d2>.grow .label{font:600 14px/1.55 var(--sans);color:var(--ink)}
+.gnode .cnt{font:10px/1 var(--mono);color:var(--ink-4);padding-top:4px}
+.gnode>.gkids{display:none;margin-left:14px;border-left:1px solid var(--rule);padding-left:6px}
+.gnode.open>.gkids{display:block}
+.gnode.d1 .label{cursor:pointer}
+
+/* toast + kbd help */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--ink);color:var(--paper-2);font-size:12.5px;padding:9px 16px;border-radius:999px;
+  transition:opacity .2s,transform .2s;z-index:50;box-shadow:0 8px 30px rgba(33,30,25,.25);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.scrolltop{
+  position:absolute;right:26px;bottom:24px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--rule-2);background:var(--paper-2);display:grid;place-items:center;
+  color:var(--ink-2);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;
+  box-shadow:0 4px 16px rgba(33,30,25,.08);
+}
+.scrolltop.on{opacity:1;pointer-events:auto}
+.scrolltop:hover{color:var(--ink);border-color:var(--ink-2)}
+.reader-wrap{position:relative;min-height:0;display:flex;flex-direction:column}
+.reader-wrap .reader{flex:1}
+
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:var(--rule-2);border-radius:6px;border:3px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:var(--ink-4)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* focus + motion */
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+.doc-head,.home-hero,.res-head{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* responsive */
+@media (max-width:1180px){
+  :root{--index-w:250px}
+  .doc,.results{padding-left:34px;padding-right:34px}
+  .head-stats .stat:nth-child(2){display:none}
+}
+@media (max-width:960px){
+  :root{--spine:0px}
+  .body{grid-template-columns:1fr}
+  .spine{display:none}
+  .view{grid-template-columns:minmax(0,1fr)}
+  .idx{display:none}
+  .head-stats{display:none}
+  .head{padding:0 14px;gap:12px;overflow:hidden}
+  .search{max-width:none;margin-left:0}
+  .brand .sub{display:none}
+  .cards{grid-template-columns:1fr}
+  .home-nums{grid-template-columns:repeat(2,1fr)}
+  .home-nums .hn:nth-child(2){border-right:0}
+  .home-nums .hn{border-bottom:1px solid var(--rule)}
+  .doc,.results,.graph-wrap{padding:28px 20px 80px}
+  .doc-stamp{display:none}
+  .crumbs{padding:11px 20px}
+  .crumbs .right .pill.kbd{display:none}
+  .search kbd{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">四</div>
+      <div>
+        <div class="n">408 <b>知纲</b></div>
+        <div class="sub">COMPUTER SCIENCE · 408 SYLLABUS</div>
+      </div>
+    </div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜索知识点，如：进程、二叉树、子网掩码、CPI…" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </label>
+    <div class="head-stats">
+      <div class="stat"><span class="v" id="st-nodes">–</span><span class="k">知识点</span></div>
+      <div class="stat"><span class="v" id="st-chap">–</span><span class="k">章节</span></div>
+      <div class="stat"><span class="v" id="st-subj">4</span><span class="k">科目</span></div>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="spine" aria-label="科目">
+      <div class="spine-h">科目 <span>FOUR SUBJECTS</span></div>
+      <div class="subjects" id="subjects"></div>
+      <div class="spine-foot">
+        <div class="kv"><span>大纲范围</span><b>四科 · 26 章</b></div>
+        <div class="kv"><span>数据来源</span><b>GitHub 公开笔记</b></div>
+        <div class="kv"><span>构建日期</span><b id="built">–</b></div>
+        <div class="kv sm"><span>快捷键</span><span class="m">/ 搜索 · j/k 移动 · Enter 展开 · Esc 返回</span></div>
+      </div>
+    </nav>
+
+    <main class="main">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="view noidx" id="view"></div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- data ---------- */
+const DATA = window.DATA;
+if (!DATA) { document.body.innerHTML = '<p style="padding:40px">缺少 data.js：请在同目录运行 python3 build_data.py</p>'; return; }
+const SUBJECTS = DATA.subjects;
+const SUBJ = new Map(SUBJECTS.map(s => [s.id, s]));
+const TONES = SUBJECTS.map(s => s.tone);
+
+function count(n){ let c = 1; for (const k of n.c || []) c += count(k); return c; }
+function leaves(n){ if (!n.c) return 1; let c = 0; for (const k of n.c) c += leaves(k); return c; }
+function depth(n){ if (!n.c) return 1; return 1 + Math.max(...n.c.map(depth)); }
+SUBJECTS.forEach(s => {
+  s.nodes = s.chapters.reduce((a, c) => a + count(c), 0);
+  s.leaves = s.chapters.reduce((a, c) => a + leaves(c), 0);
+  s.depth = s.chapters.reduce((a, c) => Math.max(a, depth(c)), 0);
+  s.chapters.forEach((ch, i) => { ch.id = s.id + '/' + i; });
+});
+const TOTAL = SUBJECTS.reduce((a, s) => a + s.nodes, 0);
+const TOTAL_CH = SUBJECTS.reduce((a, s) => a + s.chapters.length, 0);
+const TOTAL_LV = SUBJECTS.reduce((a, s) => a + s.leaves, 0);
+
+/* ---------- flat index for search ---------- */
+const INDEX = [];
+SUBJECTS.forEach(s => {
+  const walk = (n, path, ids, chIdx) => {
+    const p = path.concat(n.t);
+    INDEX.push({ n, s, path: p, ids, ch: chIdx });
+    (n.c || []).forEach((k, i) => walk(k, p, ids.concat(i), chIdx));
+  };
+  s.chapters.forEach((ch, i) => walk(ch, [], [], i));
+});
+
+/* ---------- helpers ---------- */
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HIGHLIGHT = [];
+function hl(text, q){
+  if (!q) return esc(text);
+  HIGHLIGHT.push({ text, q });
+  const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  return esc(text).replace(re, '<mark class="on">$1</mark>');
+}
+function chLabel(s, i){ return '第 ' + (i + 1) + ' 章'; }
+function chTitle(ch){ return ch.t.replace(/^第[一二三四五六七八九十]+章\s*/, ''); }
+function fmt(n){ return n.toLocaleString('zh-CN'); }
+
+/* ---------- state ---------- */
+const LS = { open: 'zg408.open', mark: 'zg408.mark', recent: 'zg408.recent', view: 'zg408.view' };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const state = {
+  subject: null,
+  chapter: null,
+  query: '',
+  mode: 'home',
+  open: new Set(load(LS.open, ['ds/0', 'co/0', 'os/0', 'cn/0'])),
+  marked: new Set(load(LS.mark, [])),
+  recent: load(LS.recent, []),
+  itemSeq: 0,
+};
+
+function pushRecent(s, ch, chIdx){
+  const key = s.id + '/' + chIdx;
+  state.recent = [{ key, s: s.id, name: s.name, t: ch.t, at: Date.now() }, ...state.recent.filter(r => r.key !== key)].slice(0, 8);
+  save(LS.recent, state.recent);
+}
+
+/* ---------- rendering: shell ---------- */
+function renderSubjects(){
+  const host = $('#subjects');
+  const cur = state.subject ? state.subject.id : null;
+  host.innerHTML = SUBJECTS.map(s => `
+    <button class="subj" data-sid="${s.id}" aria-current="${s.id === cur}" style="--tone:${s.tone}">
+      <span class="seal" aria-hidden="true">${s.seal}</span>
+      <span><span class="t">${esc(s.name)}</span><span class="c" style="display:block">${s.chapters.length} 章 · ${fmt(s.nodes)} 点</span></span>
+      <span class="n">${s.id.toUpperCase()}</span>
+    </button>`).join('');
+  host.querySelectorAll('.subj').forEach(b => b.onclick = () => openSubject(b.dataset.sid));
+  $('#st-nodes').textContent = fmt(TOTAL);
+  $('#st-chap').textContent = TOTAL_CH;
+  $('#built').textContent = DATA.generatedAt;
+}
+
+function setTone(tone){
+  document.documentElement.style.setProperty('--tone', tone || TONES[0]);
+}
+
+/* ---------- views ---------- */
+const view = $('#view');
+const crumbs = $('#crumbs');
+
+function renderCrumbs(){
+  if (state.query){
+    crumbs.innerHTML = `<button data-act="home">408 知纲</button><span class="sep">/</span><span class="cur">搜索 “${esc(state.query)}”</span>
+      <span class="right"><span class="pill">${searchResults(state.query).length} 条结果</span></span>`;
+    return;
+  }
+  if (!state.subject){
+    crumbs.innerHTML = `<span class="cur">总览</span><span class="right"><span class="pill">408 统考 · 四科</span></span>`;
+    return;
+  }
+  const s = state.subject;
+  const chs = s.chapters;
+  let right = `<span class="pill">${chs.length} 章 · ${fmt(s.nodes)} 个知识点</span>`;
+  if (s.notes && state.chapter !== null && hasNotes(s, state.chapter)) right += `<span class="pill notes">附笔记</span>`;
+  crumbs.innerHTML = `<button data-act="home">408 知纲</button><span class="sep">/</span>
+    <button data-sid="${s.id}">${esc(s.name)}</button>
+    ${state.chapter !== null ? `<span class="sep">/</span><span class="cur">${esc(chs[state.chapter].t)}</span>` : ''}
+    <span class="right">${right}</span>`;
+  crumbs.querySelector('[data-act=home]').onclick = goHome;
+  const sb = crumbs.querySelector(`[data-sid]`); if (sb) sb.onclick = () => openSubject(s.id);
+}
+
+function renderHome(){
+  state.mode = 'home';
+  view.className = 'view noidx';
+  setTone(TONES[0]);
+  const cards = SUBJECTS.map(s => `
+    <button class="card" data-sid="${s.id}" style="--tone:${s.tone}">
+      <span class="top"><span class="seal" aria-hidden="true">${s.seal}</span><span class="t">${esc(s.name)}</span><span class="n">${fmt(s.nodes)} 点</span></span>
+      <span class="chaps">${s.chapters.map(c => `<span>${esc(chTitle(c))}</span>`).join('')}</span>
+      <span class="bar">${s.chapters.map(c => `<i style="width:${(count(c) / s.nodes * 100).toFixed(2)}%"></i>`).join('')}</span>
+    </button>`).join('');
+  const recent = state.recent.length
+    ? state.recent.map(r => `<button data-recent="${r.s}/${r.key.split('/')[1]}">
+        <span class="s">${esc(r.s.toUpperCase())}</span>
+        <span class="t">${esc(r.t)}</span>
+        <span class="k">${esc(r.name)}</span>
+      </button>`).join('')
+    : `<div class="empty-recent">还没有最近阅读记录，从左侧选一科开始。</div>`;
+  view.innerHTML = `<div class="reader"><div class="doc home">
+    <div class="home-hero">
+      <div class="kicker">POSTGRADUATE ENTRANCE · 408</div>
+      <h1>四科成卷，<em>一章一点</em>，<br>把 408 的知识脉络读成一张地图。</h1>
+      <p>数据结构、计算机组成原理、操作系统、计算机网络四科知识点按大纲层级完整收录。可逐级展开、全文检索、标记重点；数据结构一章另附复习笔记与代码。</p>
+      <div class="src">资料来自 <a href="https://github.com/naplatte/CS-Postgraduate-Entrance-Examination-408-Database" target="_blank" rel="noopener">XMind 知识导图</a> 与 <a href="https://github.com/asdfkjs/CS-408" target="_blank" rel="noopener">数据结构复习笔记</a>（GitHub 公开仓库）。</div>
+      <div class="home-nums">
+        <div class="hn"><div class="v">${fmt(TOTAL)}</div><div class="k">知识点</div></div>
+        <div class="hn"><div class="v">${TOTAL_CH}</div><div class="k">章节</div></div>
+        <div class="hn"><div class="v">${fmt(TOTAL_LV)}</div><div class="k">叶子条目</div></div>
+        <div class="hn"><div class="v">4</div><div class="k">科目</div></div>
+      </div>
+    </div>
+    <div class="home-sec">
+      <h2>四科 <span class="rule"></span><span style="font:10.5px/1 var(--mono);color:var(--ink-3)">SUBJECTS</span></h2>
+      <div class="cards">${cards}</div>
+    </div>
+    <div class="home-sec">
+      <h2>最近阅读 <span class="rule"></span><span style="font:10.5px/1 var(--mono);color:var(--ink-3)">RECENT</span></h2>
+      <div class="recent">${recent}</div>
+    </div>
+  </div></div>`;
+  view.querySelectorAll('[data-sid]').forEach(b => b.onclick = () => openSubject(b.dataset.sid));
+  view.querySelectorAll('[data-recent]').forEach(b => b.onclick = () => {
+    const [sid, i] = b.dataset.recent.split('/');
+    openChapter(sid, +i, true);
+  });
+  renderCrumbs();
+  renderSubjects();
+}
+
+function hasNotes(s, chIdx){
+  if (!s.notes) return false;
+  const ch = s.chapters[chIdx];
+  const m = ch.t.match(/第([一二三四五六七八九十]+)章/);
+  if (!m) return false;
+  const CN = {一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
+  const num = CN[m[1]] || 99;
+  return s.notes.some(n => n.n === num && n.md.trim());
+}
+
+function renderIndex(s){
+  const cur = state.chapter;
+  const items = s.chapters.map((ch, i) => `
+    <button class="chap" data-ch="${i}" aria-current="${i === cur}" style="--tone:${s.tone}">
+      <span class="no">${String(i + 1).padStart(2, '0')}</span>
+      <span class="t">${esc(chTitle(ch))}</span>
+      <span class="n">${count(ch)}</span>
+    </button>
+    ${i === cur ? (ch.c || []).map((k, j) => `
+      <button class="sub-chap" data-jump="${i}.${j}" aria-current="${false}">
+        <span>${esc(k.t)}</span><span class="n">${count(k)}</span>
+      </button>`).join('') : ''}`).join('');
+  return `<aside class="idx">
+    <div class="idx-h"><h2>${esc(s.name)}</h2><span>${s.chapters.length} CH · ${fmt(s.nodes)} PT</span></div>
+    ${items}
+    <div class="idx-sep"></div>
+    <div class="idx-grp">阅读提示</div>
+    <div style="padding:2px 22px 0;font-size:12px;color:var(--ink-3);line-height:1.8">
+      点击标题逐级展开；<kbd style="font-family:var(--mono);border:1px solid var(--rule-2);border-radius:3px;padding:0 4px">Enter</kbd> 展开/收起，
+      <kbd style="font-family:var(--mono);border:1px solid var(--rule-2);border-radius:3px;padding:0 4px">M</kbd> 标记重点，
+      <kbd style="font-family:var(--mono);border:1px solid var(--rule-2);border-radius:3px;padding:0 4px">/</kbd> 全文搜索。
+    </div>
+  </aside>`;
+}
+
+/* ---------- tree ---------- */
+let VISIBLE = [];
+function treeHTML(node, s, chIdx, path, lvl){
+  const id = path;
+  const kids = node.c || [];
+  const open = state.open.has(id);
+  const marked = state.marked.has(id);
+  const cls = ['li', lvl === 0 ? 'chap-root' : 'lvl' + Math.min(lvl, 5), kids.length ? '' : 'leaf', open ? 'open' : ''].join(' ');
+  const cnt = kids.length ? `<span class="badge" title="子知识点">${count(node)}</span>` : '';
+  VISIBLE.push({ id, node, s, chIdx, path });
+  const children = kids.length ? `<ul class="kids">${kids.map((k, i) => treeHTML(k, s, chIdx, id + '.' + i, lvl + 1)).join('')}</ul>` : '';
+  return `<li class="${cls}" data-id="${id}"><div class="row" tabindex="0" role="treeitem" aria-expanded="${kids.length ? open : 'false'}" data-id="${id}" data-mark="${marked}">
+    <span class="tw" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 2.5 8.5 6 4 9.5"/></svg></span>
+    <span class="t" data-mark="${marked}">${hl(node.t, state.query)}${marked ? ' <span style="color:var(--seal);font-size:10px;letter-spacing:.1em;vertical-align:2px">重点</span>' : ''}</span>
+    ${cnt}
+  </div>${children}</li>`;
+}
+
+function mdToHTML(md){
+  const lines = md.split('\n');
+  let out = [], inCode = false, code = [], inList = null;
+  const inline = t => esc(t)
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g, '<img alt="$1" loading="lazy" src="$2">')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\$([^$]+)\$/g, '<code>$1</code>');
+  const closeList = () => { if (inList){ out.push('</' + inList + '>'); inList = null; } };
+  for (const line of lines){
+    if (line.startsWith('```')){
+      if (inCode){ out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = []; inCode = false; }
+      else { closeList(); inCode = true; }
+      continue;
+    }
+    if (inCode){ code.push(line); continue; }
+    const h = line.match(/^(#{1,5})\s+(.*)$/);
+    if (h){ closeList(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
+    if (/^\s*([-*]|\d+\.)\s+/.test(line)){
+      const kind = /^\s*\d+\./.test(line) ? 'ol' : 'ul';
+      if (inList !== kind){ closeList(); out.push('<' + kind + '>'); inList = kind; }
+      out.push('<li>' + inline(line.replace(/^\s*([-*]|\d+\.)\s+/, '')) + '</li>');
+      continue;
+    }
+    if (!line.trim()){ closeList(); continue; }
+    closeList(); out.push('<p>' + inline(line) + '</p>');
+  }
+  if (inCode) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+  closeList();
+  return out.join('\n');
+}
+
+function notesHTML(s, chIdx){
+  if (!hasNotes(s, chIdx)) return '';
+  const ch = s.chapters[chIdx];
+  const m = ch.t.match(/第([一二三四五六七八九十]+)章/);
+  const CN = {一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
+  const num = CN[m[1]] || 99;
+  const secs = s.notes.filter(n => n.n === num && n.md.trim());
+  if (!secs.length) return '';
+  return `<div class="section-title" id="notes"><h3>复习笔记</h3><span class="rule"></span><span class="hint">MARKDOWN · 来自 GitHub 公开笔记</span></div>
+  <div class="notes">${secs.map((n, i) => `<details ${i === 0 ? 'open' : ''}>
+      <summary><span class="chev">▸</span>${esc(n.title)}<span class="tag">${n.md.split('\n').length} 行</span></summary>
+      <div class="md">${mdToHTML(n.md)}</div>
+    </details>`).join('')}</div>`;
+}
+
+function renderChapter(s, i){
+  state.mode = 'chapter';
+  state.subject = s; state.chapter = i;
+  setTone(s.tone);
+  save(LS.view, { sid: s.id, ch: i });
+  pushRecent(s, s.chapters[i], i);
+  const ch = s.chapters[i];
+  VISIBLE = [];
+  const tree = treeHTML(ch, s, i, s.id + '/' + i, 0);
+  const nMark = [...state.marked].filter(k => k.startsWith(s.id + '/' + i)).length;
+  view.className = 'view';
+  view.innerHTML = `${renderIndex(s)}
+  <div class="reader-wrap"><div class="reader" id="reader">
+    <div class="doc">
+      <div class="doc-head">
+        <div class="doc-eyebrow"><span class="tag">${esc(s.name)}</span><span class="dot"></span><span>第 ${i + 1} 章 / 共 ${s.chapters.length} 章</span><span class="dot"></span><span>大纲层级</span></div>
+        <h1 class="doc-title">${esc(chTitle(ch))}<span class="ghost"> </span></h1>
+        <div class="doc-meta">
+          <span class="m">知识点 <b>${fmt(count(ch))}</b></span>
+          <span class="m">叶子条目 <b>${fmt(leaves(ch))}</b></span>
+          <span class="m">层级深度 <b>${depth(ch)}</b></span>
+          <span class="m">重点标记 <b id="markn">${nMark}</b></span>
+        </div>
+        <div class="doc-stamp" aria-hidden="true"><div class="s1">408 · 知纲</div><div class="s2">${esc(s.seal)}</div><div class="s3">CHAPTER ${String(i + 1).padStart(2, '0')}</div></div>
+      </div>
+      <div class="toolrow">
+        <button class="btn solid" data-act="expand">展开全部 <span class="cnt" id="expn">${count(ch)}</span></button>
+        <button class="btn" data-act="collapse">收起</button>
+        <button class="btn" data-act="mark-toggle">标记本章 <span class="cnt" id="mtn">${nMark}</span></button>
+        <button class="btn" data-act="graph">关系视图</button>
+        ${hasNotes(s, i) ? `<button class="btn" data-act="notes">跳到笔记 <span class="k">↓</span></button>` : ''}
+        <button class="btn" data-act="copy">复制大纲 <span class="k">TXT</span></button>
+      </div>
+      <div class="section-title"><h3>知识大纲</h3><span class="rule"></span><span class="hint">点击展开 / 收起</span></div>
+      <ul class="tree" id="tree" role="tree">${tree}</ul>
+      ${notesHTML(s, i)}
+      <div class="foot-note"><span>共 <span class="m">${fmt(count(ch))}</span> 个知识点</span><span>·</span><span>深度 <span class="m">${depth(ch)}</span> 级</span><span>·</span><span>数据源：GitHub 公开仓库（XMind 导图 / Markdown 笔记）</span></div>
+    </div>
+    <button class="scrolltop" data-act="top" aria-label="回到顶部"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg></button>
+  </div></div>`;
+  bindTree();
+  bindChapterActions();
+  renderCrumbs();
+  renderSubjects();
+  const reader = $('#reader');
+  if (reader) reader.onscroll = () => {
+    const b = view.querySelector('[data-act=top]');
+    if (b) b.classList.toggle('on', reader.scrollTop > 500);
+  };
+}
+
+/* node id -> parent chain */
+function parentOf(id){ const p = id.split('.'); return p.length > 1 ? p.slice(0, -1).join('.') : null; }
+
+function bindTree(){
+  const tree = $('#tree');
+  if (!tree) return;
+  tree.querySelectorAll('.row').forEach(row => {
+    row.addEventListener('click', () => toggleRow(row.dataset.id));
+    row.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleRow(row.dataset.id); }
+      if (e.key === 'ArrowRight'){ expand(row.dataset.id, true); }
+      if (e.key === 'ArrowLeft'){ expand(row.dataset.id, false); }
+      if (e.key.toLowerCase() === 'm'){ e.preventDefault(); toggleMark(row.dataset.id); }
+    });
+  });
+}
+
+function toggleRow(id){
+  const li = document.querySelector(`#tree li[data-id="${id}"]`);
+  if (!li) return;
+  if (li.classList.contains('leaf')){ toggleMark(id); return; }
+  if (li.classList.contains('open')) state.open.delete(id); else state.open.add(id);
+  li.classList.toggle('open');
+  const row = li.querySelector(':scope > .row');
+  row.setAttribute('aria-expanded', li.classList.contains('open'));
+  save(LS.open, [...state.open]);
+}
+
+function expand(id, open){
+  const li = document.querySelector(`#tree li[data-id="${id}"]`);
+  if (!li || li.classList.contains('leaf')) return;
+  if (open === li.classList.contains('open')) return;
+  if (open) state.open.add(id); else state.open.delete(id);
+  li.classList.toggle('open', open);
+  save(LS.open, [...state.open]);
+}
+
+function toggleMark(id){
+  const li = document.querySelector(`#tree li[data-id="${id}"]`);
+  if (!li) return;
+  const row = li.querySelector(':scope > .row');
+  if (state.marked.has(id)) state.marked.delete(id); else state.marked.add(id);
+  const on = state.marked.has(id);
+  row.dataset.mark = on;
+  row.querySelector('.t').dataset.mark = on;
+  save(LS.mark, [...state.marked]);
+  const mn = $('#markn'); if (mn) mn.textContent = [...state.marked].filter(k => k.startsWith(state.subject.id + '/' + state.chapter)).length;
+  const mt = $('#mtn'); if (mt) mt.textContent = mn ? mn.textContent : 0;
+  toast(on ? '已标记为重点' : '已取消标记');
+}
+
+function bindChapterActions(){
+  const s = state.subject, i = state.chapter, ch = s.chapters[i];
+  view.querySelectorAll('[data-act]').forEach(b => {
+    const act = b.dataset.act;
+    if (act === 'expand') b.onclick = () => { collect(ch, s.id + '/' + i).forEach(id => state.open.add(id)); save(LS.open, [...state.open]); renderChapter(s, i); };
+    if (act === 'collapse') b.onclick = () => { [...state.open].filter(k => k.startsWith(s.id + '/' + i)).forEach(k => state.open.delete(k)); save(LS.open, [...state.open]); renderChapter(s, i, true); };
+    if (act === 'mark-toggle') b.onclick = () => { const id = s.id + '/' + i; if (state.marked.has(id)) state.marked.delete(id); else state.marked.add(id); save(LS.mark, [...state.marked]); renderChapter(s, i, true); };
+    if (act === 'notes') b.onclick = () => { const el = document.getElementById('notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    if (act === 'top') b.onclick = () => { const r = $('#reader'); if (r) r.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if (act === 'graph') b.onclick = () => renderGraph(s, i);
+    if (act === 'copy') b.onclick = () => copyOutline(s, i);
+  });
+  view.querySelectorAll('.chap').forEach(b => b.onclick = () => openChapter(s.id, +b.dataset.ch));
+  view.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => {
+    const [ci, j] = b.dataset.jump.split('.').map(Number);
+    const id = s.id + '/' + ci + '.' + j;
+    const row = document.querySelector(`#tree li[data-id="${id}"] > .row`);
+    if (row){
+      let p = parentOf(id);
+      while (p){ state.open.add(p); p = parentOf(p); }
+      save(LS.open, [...state.open]);
+      document.querySelector(`#tree li[data-id="${id}"]`).classList.add('open');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.focus({ preventScroll: true });
+    }
+  });
+}
+
+function collect(n, id){
+  if (!n.c) return [];
+  return [id, ...n.c.flatMap((k, i) => collect(k, id + '.' + i))];
+}
+
+function copyOutline(s, i){
+  const lines = [];
+  const walk = (n, d) => { lines.push('  '.repeat(d) + n.t); for (const k of n.c || []) walk(k, d + 1); };
+  walk(s.chapters[i], 0);
+  const text = `${s.name} · ${s.chapters[i].t}\n${lines.join('\n')}`;
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(() => toast('大纲已复制为纯文本'), () => toast('复制失败'));
+  } else {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('大纲已复制为纯文本'); } catch { toast('复制失败'); }
+    ta.remove();
+  }
+}
+
+/* ---------- graph view ---------- */
+function renderGraph(s, i){
+  state.mode = 'graph';
+  const ch = s.chapters[i];
+  const gnode = (n, d, id) => {
+    const kids = n.c || [];
+    const showKids = d <= 1;
+    return `<div class="gnode d${Math.min(d, 3)} ${kids.length ? 'has' : ''} ${showKids ? 'open' : ''}" data-g="${id}">
+      <div class="grow"><span class="dot"></span><span class="label">${esc(n.t)}</span><span class="cnt">${kids.length ? count(n) : ''}</span></div>
+      ${kids.length ? `<div class="gkids">${kids.map((k, j) => gnode(k, d + 1, id + '.' + j)).join('')}</div>` : ''}
+    </div>`;
+  };
+  view.className = 'view noidx';
+  setTone(s.tone);
+  view.innerHTML = `<div class="reader"><div class="graph-wrap">
+    <div class="graph-head">
+      <h1>${esc(s.name)} · 关系视图</h1><span class="hint">按大纲层级展开的树状结构</span>
+      <span class="legend"><span><i style="background:${s.tone}"></i>有子节点</span><span><i style="border:1.5px solid ${s.tone};background:var(--paper)"></i>叶子</span></span>
+    </div>
+    <div class="graph">${gnode(ch, 0, s.id + '/' + i)}</div>
+    <div style="max-width:760px;margin:26px auto 0;display:flex;gap:10px">
+      <button class="btn" data-act="back">← 返回大纲</button>
+      <button class="btn" data-act="openall">展开三层</button>
+    </div>
+  </div></div>`;
+  view.querySelectorAll('.gnode').forEach(g => {
+    g.querySelector(':scope > .grow').addEventListener('click', () => {
+      if (!g.classList.contains('has')) return;
+      g.classList.toggle('open');
+    });
+  });
+  view.querySelector('[data-act=back]').onclick = () => renderChapter(s, i);
+  view.querySelector('[data-act=openall]').onclick = () => view.querySelectorAll('.gnode.d0,.gnode.d1,.gnode.d2').forEach(g => g.classList.add('open'));
+  renderCrumbs();
+}
+
+/* ---------- search ---------- */
+function searchResults(q){
+  const needle = q.trim().toLowerCase();
+  if (!needle) return [];
+  const hits = [];
+  for (const it of INDEX){
+    const t = it.n.t.toLowerCase();
+    let score = 0;
+    const p = t.indexOf(needle);
+    if (p === 0) score = 100; else if (p > 0) score = 60;
+    if (score) hits.push({ it, score: score - Math.min(20, it.path.length) });
+  }
+  hits.sort((a, b) => b.score - a.score);
+  return hits.slice(0, 300).map(h => h.it);
+}
+
+function renderSearch(q){
+  state.mode = 'search';
+  const hits = searchResults(q);
+  const bySubj = SUBJECTS.map(s => ({ s, items: hits.filter(h => h.s === s) })).filter(g => g.items.length);
+  view.className = 'view noidx';
+  setTone(TONES[0]);
+  view.innerHTML = `<div class="reader"><div class="results">
+    <div class="res-head"><h1>搜索 <span class="q">“${esc(q)}”</span></h1><span class="n">${hits.length} 条结果</span></div>
+    ${bySubj.length ? bySubj.map(g => `
+      <div style="margin-top:22px">
+        <div class="idx-grp" style="padding:0 0 6px;color:${g.s.tone}">${esc(g.s.name)} · ${g.items.length}</div>
+        ${g.items.slice(0, 40).map(h => {
+          const chIdx = h.ch, ch = h.s.chapters[chIdx];
+          const shown = h.path[0] === ch.t ? h.path.slice(1) : h.path;
+          return `<button class="res-item" data-go="${h.s.id}/${chIdx}/${h.ids.join('.')}">
+            <div class="path"><span class="sj">${esc(h.s.name)}</span><span class="sep">/</span><span>${esc(ch.t)}</span></div>
+            <div class="t">${(shown.length ? shown : h.path).slice(0, 3).map(x => esc(x)).join(' <span style="color:var(--ink-4)">›</span> ')}</div>
+            ${(h.n.c || []).length ? `<div class="kids">${esc(h.n.c.slice(0, 4).map(k => k.t).join(' · '))}${h.n.c.length > 4 ? ' …' : ''}</div>` : ''}
+          </button>`;
+        }).join('')}
+      </div>`).join('') : `<div class="res-empty">没有找到匹配的知识点。试试更短的关键词，如“进程”“IP”“排序”。</div>`}
+  </div></div>`;
+  view.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+    const [sid, ci, ids] = b.dataset.go.split('/');
+    const id = ids ? sid + '/' + ci + '.' + ids : sid + '/' + ci;
+    for (let p = id; p; p = parentOf(p)) state.open.add(p);
+    save(LS.open, [...state.open]);
+    state.query = ''; $('#q').value = '';
+    openChapter(sid, +ci, false);
+    setTimeout(() => {
+      const el = document.querySelector(`#tree li[data-id="${id}"] > .row`);
+      if (el){ el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); }
+    }, 60);
+  });
+  renderCrumbs();
+}
+
+/* ---------- navigation ---------- */
+function goHome(){
+  state.subject = null; state.chapter = null; state.query = ''; $('#q').value = '';
+  save(LS.view, null);
+  renderHome();
+}
+function openSubject(sid){
+  const s = SUBJ.get(sid);
+  state.query = ''; $('#q').value = '';
+  openChapter(sid, 0, false);
+}
+function openChapter(sid, i, fromRecent){
+  const s = SUBJ.get(sid);
+  if (!s) return;
+  i = Math.max(0, Math.min(s.chapters.length - 1, i));
+  const first = s.id + '/' + i;
+  if (!state.open.has(first)) state.open.add(first);
+  renderChapter(s, i);
+  const reader = $('#reader');
+  if (!fromRecent) { const r = $('#reader'); if (r) r.scrollTop = 0; }
+  else if (reader) reader.scrollTop = 0;
+}
+
+/* ---------- search wiring ---------- */
+let searchTimer = null;
+$('#q').addEventListener('input', e => {
+  const q = e.target.value.trim();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.query = q;
+    if (!q){
+      if (state.subject) renderChapter(state.subject, state.chapter); else renderHome();
+    } else {
+      renderSearch(q);
+    }
+  }, 140);
+});
+$('#q').addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ e.target.value = ''; e.target.dispatchEvent(new Event('input')); e.target.blur(); }
+});
+
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+  if (e.key === '/' && !typing){ e.preventDefault(); $('#q').focus(); $('#q').select(); }
+  if (e.key === 'Escape' && !typing && state.mode !== 'home'){ goHome(); }
+});
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 1600);
+}
+
+/* ---------- boot ---------- */
+(function boot(){
+  const last = load(LS.view, null);
+  if (last && SUBJ.has(last.sid)) openChapter(last.sid, last.ch, true);
+  else renderHome();
+})();
+
+})();
+</script>
+</body>
+</html>
