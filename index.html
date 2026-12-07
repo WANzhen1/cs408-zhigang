@@ -290,6 +290,10 @@ a{color:var(--seal-ink)}
 .flash{animation:flash 1.2s ease-out}
 @keyframes flash{0%{background:var(--hl)}100%{background:transparent}}
 .chap .ndot{font-style:normal;color:var(--seal);margin-left:5px}
+.book-sec{font:700 15px/1.4 var(--serif);color:var(--ink);margin:1.6em 0 .5em;padding-top:.6em;border-top:1px dashed var(--rule)}
+.md .book-title{font-size:15px;margin-top:1.2em}
+.md img{background:var(--paper-2)}
+.md .katex{margin:0 .1em}
 
 .foot-note{margin-top:46px;padding-top:16px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--ink-3);display:flex;gap:8px 18px;flex-wrap:wrap}
 .foot-note .m{font-family:var(--mono)}
@@ -626,8 +630,8 @@ function renderHome(){
     <div class="home-hero">
       <div class="kicker">POSTGRADUATE ENTRANCE · 408</div>
       <h1>四科成卷，<em>一章一点</em>，<br>把 408 的知识脉络读成一张地图。</h1>
-      <p>数据结构的四科知识点按大纲层级完整收录，并接入「复旦发哥带学 408」课程的精读笔记。可逐级展开、全文检索、标记重点，笔记与大纲在同一页对照阅读。</p>
-      <div class="src">资料来自 <a href="https://github.com/naplatte/CS-Postgraduate-Entrance-Examination-408-Database" target="_blank" rel="noopener">XMind 知识导图</a>、<a href="https://github.com/chenxi101w/408-first-round" target="_blank" rel="noopener">408-first-round 精读笔记</a> 与 <a href="https://github.com/asdfkjs/CS-408" target="_blank" rel="noopener">数据结构复习笔记</a>（GitHub 公开仓库）。</div>
+      <p>四科知识点按大纲层级完整收录，并接入 2025 版王道教材全文与「复旦发哥带学 408」精读笔记。可逐级展开、全文检索、标记重点，教材、笔记与大纲在同一页对照阅读。</p>
+      <div class="src">资料来自 <a href="https://github.com/naplatte/CS-Postgraduate-Entrance-Examination-408-Database" target="_blank" rel="noopener">XMind 知识导图</a>、<a href="https://github.com/by-be-young/zhistack" target="_blank" rel="noopener">王道教材全文</a>、<a href="https://github.com/chenxi101w/408-first-round" target="_blank" rel="noopener">408-first-round 精读笔记</a> 与 <a href="https://github.com/asdfkjs/CS-408" target="_blank" rel="noopener">数据结构复习笔记</a>（GitHub 公开仓库）。</div>
       <div class="home-nums">
         <div class="hn"><div class="v">${fmt(TOTAL)}</div><div class="k">知识点</div></div>
         <div class="hn"><div class="v">${TOTAL_CH}</div><div class="k">章节</div></div>
@@ -673,12 +677,75 @@ function notesFor(s, chIdx){
   return s.notes.map((n, i) => ({ n, i })).filter(x => x.n.ns.some(k => nums.includes(k)));
 }
 
+function bookFor(s, chIdx){
+  const nums = chNums(s.chapters[chIdx].t);
+  return (s.book || []).map((pg, i) => ({ pg, i })).filter(x => x.pg.ns.some(k => nums.includes(k)));
+}
+
+function hasBook(s, chIdx){ return bookFor(s, chIdx).length > 0; }
+
+function bookHTML(s, chIdx){
+  const list = bookFor(s, chIdx);
+  if (!list.length) return '';
+  const chars = list.reduce((a, x) => a + x.pg.md.length, 0);
+  return `<div class="section-title" id="book"><h3>王道教材</h3><span class="rule"></span><span class="hint">${list.length} 节 · ${(chars / 10000).toFixed(1)} 万字 · 2025 版全文</span></div>
+  <div class="notes">${list.map(({ pg, i }, k) => `
+    <details id="book-${i}" ${k === 0 ? 'open' : ''}>
+      <summary><span class="chev">▸</span>${esc(pg.title)}<span class="tag">${(pg.md.length / 10000).toFixed(1)} 万字</span></summary>
+      <div class="md bookmd">${mdToHTML(pg.md)}</div>
+    </details>`).join('')}</div>`;
+}
+
 function hasNotes(s, chIdx){ return notesFor(s, chIdx).length > 0; }
 
 function chapterOfNote(s, note){
   for (let i = 0; i < s.chapters.length; i++) if (chNums(s.chapters[i].t).some(k => note.ns.includes(k))) return i;
   return 0;
 }
+
+/* Path-based matching: a node at 8 › 3 › 2 corresponds to textbook section "8.3.2". */
+function nodeSectionPath(s, chIdx, id){
+  const root = s.id + '/' + chIdx;
+  const rest = id === root ? '' : id.slice(root.length + 1);
+  const parts = rest ? rest.split('.').map(Number) : [];
+  const nums = chNums(s.chapters[chIdx].t);
+  const out = [nums[0] || 1];
+  parts.forEach((idx, depth) => {
+    const parent = depth === 0 ? s.chapters[chIdx] : getNode(s, chIdx, parts.slice(0, depth));
+    const kids = (parent && parent.c) || [];
+    out.push(Math.max(1, Math.min(idx + 1, kids.length)));
+  });
+  return out.join('.');
+}
+
+function getNode(s, chIdx, parts){
+  let n = s.chapters[chIdx];
+  for (const k of parts) n = n && n.c && n.c[k];
+  return n;
+}
+
+function bookSectionIndex(s){
+  const map = new Map();
+  s.book.forEach((pg, i) => {
+    const m = (pg.sec || '').match(/^(\d+(?:\.\d+)*)/);
+    if (m) map.set(m[1].split('.').map(Number).join('.'), i);
+  });
+  return map;
+}
+
+function bestBookForNode(s, chIdx, id){
+  const map = bookSectionIndex(s);
+  const path = nodeSectionPath(s, chIdx, id).split('.').map(Number);
+  for (let len = path.length; len >= 1; len--){
+    const key = path.slice(0, len).join('.');
+    for (const [sec, i] of map){
+      const sp = sec.split('.').map(Number);
+      if (sp.length >= len && sp.slice(0, len).join('.') === key) return { pi: i, sec };
+    }
+  }
+  return null;
+}
+
 
 function renderIndex(s){
   const cur = state.chapter;
@@ -868,6 +935,7 @@ function renderChapter(s, i){
           <span class="m">叶子条目 <b>${fmt(leaves(ch))}</b></span>
           <span class="m">层级深度 <b>${depth(ch)}</b></span>
           <span class="m">重点标记 <b id="markn">${nMark}</b></span>
+          ${hasBook(s, i) ? `<span class="m">王道教材 <b>${(bookFor(s, i).reduce((a, x) => a + x.pg.md.length, 0) / 10000).toFixed(1)}</b> 万字</span>` : ''}
           ${hasNotes(s, i) ? `<span class="m">精读笔记 <b>${(notesFor(s, i).reduce((a, x) => a + x.n.md.length, 0) / 10000).toFixed(1)}</b> 万字</span>` : ''}
         </div>
         <div class="doc-stamp" aria-hidden="true"><div class="s1">408 · 知纲</div><div class="s2">${esc(s.seal)}</div><div class="s3">CHAPTER ${String(i + 1).padStart(2, '0')}</div></div>
@@ -877,11 +945,13 @@ function renderChapter(s, i){
         <button class="btn" data-act="collapse">收起</button>
         <button class="btn" data-act="mark-toggle">标记本章 <span class="cnt" id="mtn">${nMark}</span></button>
         <button class="btn" data-act="graph">关系视图</button>
+        <button class="btn" data-act="book">王道教材 <span class="k" id="bksec">§</span></button>
         ${hasNotes(s, i) ? `<button class="btn" data-act="notes">跳到笔记 <span class="k">↓</span></button>` : ''}
         <button class="btn" data-act="copy">复制大纲 <span class="k">TXT</span></button>
       </div>
       <div class="section-title"><h3>知识大纲</h3><span class="rule"></span><span class="hint">点击展开 / 收起</span></div>
       <ul class="tree" id="tree" role="tree">${tree}</ul>
+      ${bookHTML(s, i)}
       ${notesHTML(s, i)}
       <div class="foot-note"><span>共 <span class="m">${fmt(count(ch))}</span> 个知识点</span><span>·</span><span>深度 <span class="m">${depth(ch)}</span> 级</span><span>·</span><span>数据源：GitHub 公开仓库（XMind 导图 / Markdown 笔记）</span></div>
     </div>
@@ -1043,17 +1113,40 @@ function decorateNodeLinks(s, chIdx){
   rows.forEach(row => {
     const v = VISIBLE.find(x => x.id === row.dataset.id);
     if (!v) return;
-    const best = bestSectionForNode(s, chIdx, v.node);
-    if (!best) return;
-    const chip = document.createElement('button');
-    chip.className = 'nlink';
-    chip.dataset.notelink = `${best.ni}-${best.si}`;
-    chip.title = '在精读笔记中查看：' + best.sec.heading;
-    chip.textContent = '笔记';
     const host = row.querySelector('.t');
-    if (host) host.appendChild(chip);
+    if (!host) return;
+    const bk = bestBookForNode(s, chIdx, row.dataset.id);
+    if (bk){
+      const chip = document.createElement('button');
+      chip.className = 'nlink';
+      chip.dataset.bookjump = `${bk.pi}:${bk.sec}`;
+      chip.title = `在王道教材中查看 §${bk.sec}`;
+      chip.textContent = '§' + bk.sec;
+      host.appendChild(chip);
+    }
+    const best = bestSectionForNode(s, chIdx, v.node);
+    if (best){
+      const chip = document.createElement('button');
+      chip.className = 'nlink';
+      chip.dataset.notelink = `${best.ni}-${best.si}`;
+      chip.title = '在精读笔记中查看：' + best.sec.heading;
+      chip.textContent = '笔记';
+      host.appendChild(chip);
+    }
   });
   bindNoteLinks();
+  view.querySelectorAll('[data-bookjump]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const [pi, sec] = b.dataset.bookjump.split(':');
+    const anchor = document.getElementById('book-' + pi) || document.getElementById('book');
+    if (anchor){
+      document.querySelectorAll('.flash').forEach(x => x.classList.remove('flash'));
+      scrollInside(anchor, $('#reader'));
+      const target = sec ? document.getElementById('book-' + pi + '-' + sec.replace('.', '_')) || anchor : anchor;
+      scrollInside(target, $('#reader'));
+      target.classList.add('flash');
+    }
+  });
 }
 
 function bindNoteLinks(){
@@ -1134,6 +1227,7 @@ function bindChapterActions(){
     if (act === 'notes') b.onclick = () => { const el = document.getElementById('notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (act === 'top') b.onclick = () => { const r = $('#reader'); if (r) r.scrollTo({ top: 0, behavior: 'smooth' }); };
     if (act === 'graph') b.onclick = () => renderGraph(s, i);
+    if (act === 'book') b.onclick = () => { const el = document.getElementById('book'); if (el) el.scrollIntoView({ block: 'start' }); };
     if (act === 'copy') b.onclick = () => copyOutline(s, i);
   });
   view.querySelectorAll('.chap').forEach(b => b.onclick = () => openChapter(s.id, +b.dataset.ch));
