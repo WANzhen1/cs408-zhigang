@@ -162,7 +162,7 @@ a{color:var(--seal-ink)}
 .idx-grp{padding:10px 22px 4px;font-size:10.5px;letter-spacing:.22em;color:var(--ink-3)}
 
 /* ---------- reader ---------- */
-.reader{overflow:auto;min-height:0;position:relative;scroll-behavior:smooth}
+.reader{overflow:auto;min-height:0;position:relative;scroll-behavior:smooth;scroll-padding-top:24px}
 .doc{max-width:860px;margin:0 auto;padding:42px 52px 120px}
 
 .doc-head{position:relative;padding-bottom:26px;border-bottom:2px solid var(--ink)}
@@ -281,6 +281,14 @@ a{color:var(--seal-ink)}
 .note-toc{display:flex;flex-wrap:wrap;gap:6px;padding:2px 20px 12px}
 .note-toc button{font-size:11.5px;color:var(--ink-2);border:1px solid var(--rule);border-radius:999px;padding:4px 10px;background:var(--paper)}
 .note-toc button:hover{border-color:var(--ink-2);color:var(--ink)}
+.row .nlink{margin-left:8px;font-size:10px;letter-spacing:.08em;color:var(--seal);border:1px solid var(--seal-wash);
+  background:var(--seal-wash);border-radius:999px;padding:1px 6px 1px 7px;vertical-align:2px;white-space:nowrap}
+.row .nlink:hover{background:var(--seal);color:var(--paper-2)}
+.md h2.note-h{cursor:pointer;display:flex;align-items:center;gap:8px}
+.md h2.note-h::after{content:'↩ 大纲';font:10px/1 var(--mono);color:var(--ink-4);letter-spacing:.06em}
+.md h2.note-h:hover::after{color:var(--seal)}
+.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{background:var(--hl)}100%{background:transparent}}
 .chap .ndot{font-style:normal;color:var(--seal);margin-left:5px}
 
 .foot-note{margin-top:46px;padding-top:16px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--ink-3);display:flex;gap:8px 18px;flex-wrap:wrap}
@@ -746,7 +754,9 @@ function mdToHTML(md, noteIdx){
     if (h){
       closeAll();
       const lvl = h[1].length;
-      const attr = (lvl === 2 && noteIdx !== undefined) ? ` id="note-${noteIdx}-${sec}"` : '';
+      const attr = (noteIdx !== undefined && (lvl === 2 || lvl === 3))
+        ? (lvl === 2 ? ` id="note-${noteIdx}-${sec}" class="note-h" data-back="${noteIdx}-${sec}"` : ` id="note-${noteIdx}-${sec}"`)
+        : '';
       if (attr) sec++;
       out.push(`<h${lvl}${attr}>${mdInline(h[2])}</h${lvl}>`);
       continue;
@@ -789,18 +799,21 @@ function mdToHTML(md, noteIdx){
 }
 
 function splitNoteSections(md){
+  // cut at ## and ### so each section is a fine-grained topic, not a whole chapter part
   const out = [];
-  let cur = null;
+  let cur = null, under = '';
   for (const line of md.split('\n')){
-    if (/^##\s+/.test(line)){
+    const m = line.match(/^(#{2,3})\s+(.*)$/);
+    if (m){
       if (cur) out.push(cur);
-      cur = { heading: line.replace(/^##\s+/, '').trim(), text: line + '\n' };
+      if (m[1].length === 2) under = m[2].trim();
+      cur = { heading: m[2].trim(), under: m[1].length === 2 ? '' : under, text: line + '\n' };
     } else if (cur){
       cur.text += line + '\n';
     }
   }
   if (cur) out.push(cur);
-  if (!out.length) out.push({ heading: '全文', text: md });
+  if (!out.length) out.push({ heading: '全文', under: '', text: md });
   return out;
 }
 
@@ -876,6 +889,8 @@ function renderChapter(s, i){
   </div></div>`;
   bindTree();
   bindChapterActions();
+  decorateNodeLinks(s, i);
+  bindNoteLinks();
   view.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => {
     const [ni, si] = b.dataset.sec.split('-');
     const box = view.querySelector(`details[data-noteidx="${ni}"]`);
@@ -894,6 +909,163 @@ function renderChapter(s, i){
 
 /* node id -> parent chain */
 function parentOf(id){ const p = id.split('.'); return p.length > 1 ? p.slice(0, -1).join('.') : null; }
+
+function normTitle(t){
+  return (t || '').toLowerCase()
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .replace(/笔记|总结|知识点|详解|本章|考点/g, '')
+    .replace(/[\s·、，,。.：:；;！!？?“”"'‘’`*_\-–—/|\[\]{}<>→←↔=+]+/g, '');
+}
+
+function nodeTitleSet(n){
+  const out = new Set();
+  const walk = x => { const k = normTitle(x.t); if (k) out.add(k); (x.c || []).forEach(walk); };
+  walk(n);
+  return out;
+}
+
+function eachNode(n, fn, id, depth = 0){
+  fn(n, id, depth);
+  (n.c || []).forEach((k, j) => eachNode(k, fn, (id === undefined ? '' : id + '.') + j, depth + 1));
+}
+
+function noteSectionText(sec){
+  return (sec.text || '')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^```.*$/gm, ' ')
+    .replace(/\|/g, ' ')
+    .replace(/[`*_>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function bigrams(t){
+  const out = new Set();
+  if (t.length < 2){ if (t) out.add(t); return out; }
+  for (let i = 0; i < t.length - 1; i++) out.add(t.slice(i, i + 2));
+  return out;
+}
+
+function dice(a, b){
+  const A = bigrams(a), B = bigrams(b);
+  if (!A.size || !B.size) return 0;
+  let hit = 0;
+  for (const x of A) if (B.has(x)) hit++;
+  return (2 * hit) / (A.size + B.size);
+}
+
+function scoreSection(sec, titles){
+  const hs = [normTitle(sec.heading), normTitle(sec.under || '')].filter(Boolean);
+  if (!hs.length) return 0;
+  let score = 0;
+  for (const h of hs){
+    for (const t of titles){
+      if (!t) continue;
+      if (t === h){ score = Math.max(score, 100); continue; }
+      if (t.includes(h) || h.includes(t)){ score = Math.max(score, 60 + Math.min(20, h.length)); continue; }
+      const sim = dice(h, t);
+      if (sim >= 0.45) score = Math.max(score, Math.round(sim * 50));
+    }
+  }
+  return score;
+}
+
+function chapterSections(s, chIdx){
+  const out = [];
+  notesFor(s, chIdx).forEach(({ n, i }) => {
+    splitNoteSections(n.md).forEach((sec, si) => out.push({ ni: i, si, sec }));
+  });
+  return out;
+}
+
+function bestSectionForNode(s, chIdx, node){
+  const titles = nodeTitleSet(node);
+  let best = null, bestScore = 0;
+  for (const x of chapterSections(s, chIdx)){
+    const score = scoreSection(x.sec, titles);
+    if (score > bestScore){ best = x; bestScore = score; }
+  }
+  return best;
+}
+
+function noteLinkFor(s, chIdx, ni, si){
+  if (!s || chIdx === null || chIdx === undefined) return null;
+  const note = s.notes[ni];
+  if (!note) return null;
+  const sec = splitNoteSections(note.md)[si];
+  if (!sec) return null;
+  const h = normTitle(sec.heading);
+  let best = null, bestScore = 0;
+  eachNode(s.chapters[chIdx], (node, id) => {
+    const k = normTitle(node.t);
+    if (!k || !h) return;
+    const sim = (k === h) ? 1 : (k.includes(h) || h.includes(k) ? 0.8 : dice(h, k));
+    const score = sim >= 0.45 ? Math.round(sim * 100) : 0;
+    if (score > bestScore){ best = s.id + '/' + chIdx + (id ? '.' + id : ''); bestScore = score; }
+  });
+  if (best) return best;
+  const body = normTitle(noteSectionText(sec));
+  eachNode(s.chapters[chIdx], (node, id) => {
+    const k = normTitle(node.t);
+    if (best || !k || !body.includes(k)) return;
+    best = s.id + '/' + chIdx + (id ? '.' + id : '');
+  });
+  return best;
+}
+
+function scrollInside(el, scroller){
+  if (!scroller) return el.scrollIntoView({ block: 'center' });
+  const er = el.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+  scroller.scrollTo({ top: scroller.scrollTop + er.top - sr.top - Math.max(0, (sr.height - er.height) / 2), behavior: 'instant' });
+}
+
+function gotoNode(id){
+  for (let p = parentOf(id); p; p = parentOf(p)) state.open.add(p);
+  save(LS.open, [...state.open]);
+  let li = document.querySelector(`#tree li[data-id="${id}"]`);
+  if (!li){
+    renderChapter(state.subject, state.chapter);
+    li = document.querySelector(`#tree li[data-id="${id}"]`);
+  }
+  if (!li) return false;
+  li.classList.add('open');
+  const row = li.querySelector(':scope > .row');
+  if (!row) return false;
+  document.querySelectorAll('.flash').forEach(x => x.classList.remove('flash'));
+  scrollInside(row, $('#reader'));
+  row.focus({ preventScroll: true });
+  void row.offsetWidth; row.classList.add('flash');
+  return true;
+}
+
+function decorateNodeLinks(s, chIdx){
+  const rows = view.querySelectorAll('#tree .row');
+  rows.forEach(row => {
+    const v = VISIBLE.find(x => x.id === row.dataset.id);
+    if (!v) return;
+    const best = bestSectionForNode(s, chIdx, v.node);
+    if (!best) return;
+    const chip = document.createElement('button');
+    chip.className = 'nlink';
+    chip.dataset.notelink = `${best.ni}-${best.si}`;
+    chip.title = '在精读笔记中查看：' + best.sec.heading;
+    chip.textContent = '笔记';
+    const host = row.querySelector('.t');
+    if (host) host.appendChild(chip);
+  });
+  bindNoteLinks();
+}
+
+function bindNoteLinks(){
+  view.querySelectorAll('[data-notelink]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const [ni, si] = b.dataset.notelink.split('-');
+    const box = view.querySelector(`details[data-noteidx="${ni}"]`);
+    if (box) box.open = true;
+    const el = document.getElementById(`note-${ni}-${si}`);
+    if (el){ document.querySelectorAll('.flash').forEach(x => x.classList.remove('flash')); scrollInside(el, $('#reader')); void el.offsetWidth; el.classList.add('flash'); }
+  });
+}
 
 function bindTree(){
   const tree = $('#tree');
@@ -944,6 +1116,15 @@ function toggleMark(id){
 }
 
 function bindChapterActions(){
+  view.querySelectorAll('[data-back]').forEach(h => h.onclick = () => {
+    const [ni, si] = h.dataset.back.split('-');
+    const box = view.querySelector(`details[data-noteidx="${ni}"]`);
+    if (box) box.open = true;
+    const id = noteLinkFor(state.subject, state.chapter, +ni, +si);
+    if (id) gotoNode(id);
+    else toast('大纲里没有找到对应节点');
+  });
+  bindNoteLinks();
   const s = state.subject, i = state.chapter, ch = s.chapters[i];
   view.querySelectorAll('[data-act]').forEach(b => {
     const act = b.dataset.act;
